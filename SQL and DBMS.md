@@ -197,9 +197,73 @@ SQL provides a variety of built-in functions that can be used to perform calcula
    - `AVG()`: Returns the average value of a numeric column.
    - `MIN()`: Returns the minimum value in a specified column.
    - `MAX()`: Returns the maximum value in a specified column.
+
+   Eg : 
+   ```sql
+   SELECT COUNT(*) AS total_students, AVG(age) AS average_age
+   FROM students;
+   ```
 2. **String Functions**: String functions are used to manipulate and process string data. Common string functions include:
    - `CONCAT()`: Concatenates two or more strings into a single string.
    - `LENGTH()`: Returns the length of a string.
    - `SUBSTRING()`: Extracts a substring from a string based on specified starting position and length.
    - `UPPER()`: Converts a string to uppercase.
    - `LOWER()`: Converts a string to lowercase.
+   - `TRIM()`: Removes leading and trailing spaces from a string.
+
+   Eg : 
+   ```sql
+   SELECT CONCAT(first_name, ' ', last_name) AS full_name, LENGTH(first_name) AS first_name_length
+   FROM students;
+   ```
+3. **Date and Time Functions**: Date and time functions are used to manipulate and retrieve date and time values. Common date and time functions include:
+   - `NOW()`: Returns the current date and time.
+   - `CURDATE()`: Returns the current date.
+   - `CURTIME()`: Returns the current time.
+   - `DATE()`: Extracts the date part from a datetime value.
+   - `TIME()`: Extracts the time part from a datetime value.
+   - `DATEDIFF()`: Returns the difference in days between two dates.
+   - `DATE_ADD()`: Adds a specified time interval to a date.
+   - `DATE_SUB()`: Subtracts a specified time interval from a date.
+4. **Mathematical Functions**: Mathematical functions are used to perform mathematical calculations on numeric data. Common mathematical functions include:
+   - `ABS()`: Returns the absolute value of a number
+   - `ROUND()`: Rounds a number to a specified number of decimal places.
+   - `CEIL()`: Returns the smallest integer greater than or equal to a number.
+   - `FLOOR()`: Returns the largest integer less than or equal to a number
+   - `POWER()`: Returns the value of a number raised to a specified power.
+5. **Conversion Functions**: Conversion functions are used to convert data from one data type to another. Common conversion functions include:
+   - `CAST()`: Converts a value from one data type to another. For example, `CAST(column_name AS VARCHAR)` converts the value of `column_name` to a string data type.
+   - `CONVERT()`: Similar to CAST, it converts a value from one data type to another, often with additional formatting options. For example, `CONVERT(column_name, CHAR)` converts the value of `column_name` to a character data type.   
+6. **Conditional Functions**: Conditional functions allow you to perform conditional logic within SQL queries. Common conditional functions include:
+   - `CASE`: Evaluates a list of conditions and returns a corresponding value based on the first true condition. For example:
+     ```sql
+     SELECT 
+         CASE 
+             WHEN score >= 90 THEN 'A'
+             WHEN score >= 80 THEN 'B'
+             WHEN score >= 70 THEN 'C'
+             ELSE 'F'
+         END AS grade
+     FROM students;
+     ```
+   - `IF()`: A simpler conditional function that returns one value if a condition is true and another value if it is false. For example:
+     ```sql
+     SELECT IF(score >= 60, 'Pass', 'Fail') AS result FROM students;
+     ``` 
+7 . **Window Functions**: Window functions perform calculations across a set of table rows that are related to the current row. They are often used for ranking, running totals, and moving averages. Common window functions include:
+
+   - `ROW_NUMBER()`: Assigns a unique sequential integer to rows within a partition of a result set.
+   - `RANK()`: Assigns a rank to each row within a partition, with gaps in ranking for ties.
+   - `DENSE_RANK()`: Similar to RANK(), but without gaps in ranking for ties.
+   - `SUM() OVER()`: Calculates the sum of a column over a specified window of rows.
+   - `AVG() OVER()`: Calculates the average of a column over a specified window of rows.  
+   - `LEAD()` and `LAG()`: Accesses data from subsequent or preceding rows in the result set, allowing for comparisons and calculations based on neighboring rows.
+
+   Example of a window function:
+   ```sql
+   SELECT 
+       employee_id, 
+       salary, 
+       RANK() OVER (ORDER BY salary DESC) AS salary_rank
+   FROM employees;
+   ```   
