@@ -225,6 +225,16 @@ SQL provides a variety of built-in functions that can be used to perform calcula
    - `DATEDIFF()`: Returns the difference in days between two dates.
    - `DATE_ADD()`: Adds a specified time interval to a date.
    - `DATE_SUB()`: Subtracts a specified time interval from a date.
+
+   Eg : 
+   ```sql
+   SELECT NOW() AS current_datetime, CURDATE() AS current_date, DATEDIFF('2024-12-31', CURDATE()) AS days_until_end_of_year;
+   ```
+   Eg : 
+   ```sql
+   SELECT DATE_ADD(CURDATE(), INTERVAL 7 DAY) AS next_week, DATE_SUB(CURDATE(), INTERVAL 1 MONTH) AS last_month;
+   ```
+
 4. **Mathematical Functions**: Mathematical functions are used to perform mathematical calculations on numeric data. Common mathematical functions include:
    - `ABS()`: Returns the absolute value of a number
    - `ROUND()`: Rounds a number to a specified number of decimal places.
@@ -267,3 +277,144 @@ SQL provides a variety of built-in functions that can be used to perform calcula
        RANK() OVER (ORDER BY salary DESC) AS salary_rank
    FROM employees;
    ```   
+
+# WHERE v/s HAVING Clause
+The WHERE and HAVING clauses are both used to filter data in SQL queries, but they serve different purposes and operate at different stages of the query execution process. Understanding the differences between these two clauses is essential for writing effective SQL queries and ensuring that the desired results are obtained.
+### Key Differences Between WHERE and HAVING Clauses:
+1. **Purpose**:
+   - The WHERE clause is used to filter rows before any grouping or aggregation takes place. It applies conditions to individual rows in the table(s) and determines which rows will be included in the result set.
+   - The HAVING clause is used to filter groups after the GROUP BY clause has been applied. It applies conditions to the aggregated results and determines which groups will be included in the final result set. 
+
+2. **Usage**:
+   - The WHERE clause is used in conjunction with the SELECT statement to filter rows based on specific conditions. It can be used with any type of query, including those that do not involve aggregation or grouping. For example:
+     ```sql
+     SELECT * FROM employees WHERE department = 'Sales';
+     ```
+   - The HAVING clause is used in conjunction with the GROUP BY clause to filter groups based on aggregated values. It is typically used in queries that involve aggregate functions (e.g., COUNT, SUM, AVG) to filter the results based on the aggregated data. For example:
+     ```sql
+     SELECT department, COUNT(*) AS employee_count
+     FROM employees
+     GROUP BY department
+     HAVING COUNT(*) > 10;
+     ``` 
+3. **Performance**:
+   - The WHERE clause is generally more efficient than the HAVING clause because it filters rows before any grouping or aggregation occurs. This means that fewer rows need to be processed in the subsequent stages of the query execution, leading to better performance.
+   - The HAVING clause is less efficient because it filters groups after the aggregation has taken place. This means that all rows must first be processed and grouped before the filtering can be applied, which can result in increased processing time, especially for large datasets. 
+
+4. **Syntax**:
+   - The WHERE clause is placed before the GROUP BY clause in the SQL query, while the HAVING clause is placed after the GROUP BY clause. The general syntax for using these clauses is as follows:
+     ```sql
+     SELECT column1, column2, ...
+     FROM table_name
+     WHERE condition
+     GROUP BY column
+     HAVING condition;
+     ``` 
+   
+   -**Example**:
+   - Using the WHERE clause:
+     ```sql
+     SELECT * FROM employees WHERE salary > 50000;
+     ```
+   - Using the HAVING clause:
+     ```sql 
+     SELECT department, COUNT(*) as employee_count
+     FROM employees
+     GROUP BY department
+     HAVING COUNT(*) > 5;
+     ```
+
+# Set Operations in SQL
+Set operations in SQL allow you to combine the results of two or more SELECT statements into a single result set. These operations are based on the principles of set theory and can be used to perform union, intersection, and difference operations on the data retrieved from multiple queries. The main set operations in SQL include UNION, INTERSECT, and EXCEPT (or MINUS in some database systems). Each set operation has specific rules and requirements for combining the result sets, and they can be used to achieve various data manipulation and analysis tasks in relational databases.
+### Key Set Operations in SQL:
+1. **UNION**: The UNION operator combines the result sets of two or more SELECT statements into a single result set, eliminating duplicate rows. The columns in the SELECT statements must have the same number of columns and compatible data types. The UNION operator is useful for merging data from different tables or queries that share a similar structure. For example:
+   ```sql
+   SELECT column1, column2 FROM table1
+   UNION
+   SELECT column1, column2 FROM table2;
+   ``` 
+
+2. **UNION ALL**: Similar to the UNION operator, the UNION ALL operator combines the result sets of two or more SELECT statements into a single result set. However, unlike UNION, UNION ALL does not eliminate duplicate rows, allowing all rows from the combined queries to be included in the final result set. This can be useful when you want to retain all occurrences of data from multiple sources. For example:
+   ```sql
+   SELECT column1, column2 FROM table1
+   UNION ALL
+   SELECT column1, column2 FROM table2;
+   ```   
+
+3. **INTERSECT**: The INTERSECT operator returns only the rows that are common to the result sets of two or more SELECT statements. Like UNION, the columns in the SELECT statements must have the same number of columns and compatible data types. The INTERSECT operator is useful for finding overlapping data between different queries or tables. For example:
+   ```sql
+   SELECT column1, column2 FROM table1
+   INTERSECT
+   SELECT column1, column2 FROM table2;
+   ```
+
+4. **EXCEPT (or MINUS)**: The EXCEPT operator (known as MINUS in some database systems) returns the rows from the first SELECT statement that are not present in the result set of the second SELECT statement. Like UNION and INTERSECT, the columns in the SELECT statements must have the same number of columns and compatible data types. The EXCEPT operator is useful for identifying differences between datasets or queries. For example:
+   ```sql
+   SELECT column1, column2 FROM table1
+   EXCEPT
+   SELECT column1, column2 FROM table2;
+   ```   
+### **Key Considerations for Set Operations**:
+   - **Column Compatibility**: When using set operations, it is essential to ensure that the SELECT statements involved have the same number of columns and compatible data types. If the columns do not match, the database will return an error.
+   - **Order of Results**: The order of the result set produced by set operations is not guaranteed unless an ORDER BY clause is explicitly specified in the final SELECT statement. If you want to sort the combined results, you should include an ORDER BY clause at the end of the query.
+   - **Performance**: Set operations can impact query performance, especially when dealing with large datasets. It is important to consider indexing, query optimization, and execution plans when using set operations to ensure efficient data retrieval.
+
+# Subqueries in SQL
+A subquery, also known as a nested query or inner query, is a SQL query that is embedded within another SQL query. Subqueries are used to retrieve data that will be used by the outer query, allowing for more complex and dynamic data retrieval. Subqueries can be placed in various parts   of a SQL statement, such as the SELECT, FROM, WHERE, or HAVING clauses. They can return a single value, a single row, or multiple rows and columns, depending on the context in which they are used.  
+### Key Concepts of Subqueries in SQL:
+1. **Types of Subqueries**:
+   - **Single-row subquery**: Returns a single row and a single column. It is often used in comparison operators (e.g., =, <, >) in the WHERE clause. For example:
+     ```sql
+     SELECT * FROM employees
+     WHERE department_id = (SELECT department_id FROM departments WHERE department_name = 'Sales');
+     ```
+   - **Multiple-row subquery**: Returns multiple rows and a single column. It is often used with comparison operators like IN, ANY, or ALL in the WHERE clause. For example:
+     ```sql
+     SELECT * FROM employees
+     WHERE department_id IN (SELECT department_id FROM departments WHERE location_id = 1000);
+     ```    
+   - **Multiple-column subquery**: Returns multiple rows and multiple columns. It is often used in conjunction with the EXISTS operator or in the FROM clause as a derived table. For example:
+     ```sql
+     SELECT * FROM employees e
+     WHERE EXISTS (SELECT 1 FROM departments d WHERE e.department_id = d.department_id AND d.location_id = 1000);
+     ``` 
+   - **Correlated subquery**: A correlated subquery is a subquery that references columns from the outer query. It is executed once for each row processed by the outer query, making it dependent on the outer query's data. For example:
+     ```sql
+     SELECT e1.employee_id, e1.salary
+     FROM employees e1
+     WHERE e1.salary > (SELECT AVG(e2.salary) FROM employees e2 WHERE e2.department_id = e1.department_id);
+     ``` 
+   - **Non-correlated subquery**: A non-correlated subquery is a subquery that can be executed independently of the outer query. It does not reference any columns from the outer query and can be executed on its own. For example:
+     ```sql
+     SELECT * FROM employees
+     WHERE department_id = (SELECT department_id FROM departments WHERE department_name = 'Sales');
+     ``` 
+   - **Inline subquery**: An inline subquery is a subquery that is used directly in the SELECT clause to return a value for each row in the outer query. It is often used to calculate derived values or perform calculations based on related data. For example:
+     ```sql
+     SELECT employee_id, salary, (SELECT AVG(salary) FROM employees) AS average_salary
+     FROM employees;
+     ```
+   - **Scalar subquery**: A scalar subquery is a subquery that returns a single value (one row and one column). It can be used in the SELECT, WHERE, or HAVING clauses to provide a value for comparison or calculation. For example:
+     ```sql
+     SELECT employee_id, salary
+     FROM employees
+     WHERE salary > (SELECT AVG(salary) FROM employees);
+     ``` 
+   - **Table subquery**: A table subquery is a subquery that returns a result set (multiple rows and columns) that can be treated as a temporary table in the outer query. It is often used in the FROM clause to provide a derived table for further processing. For example:
+     ```sql
+     SELECT department_id, AVG(salary) AS average_salary
+     FROM (SELECT department_id, salary FROM employees) AS derived_table
+     GROUP BY department_id;
+     ``` 
+2. **Subquery Placement**:
+   - Subqueries can be placed in various parts of a SQL statement, including the SELECT, FROM, WHERE, and HAVING clauses. The placement of the subquery depends on the specific use case and the desired outcome of the query.
+   - In the SELECT clause, subqueries can be used to calculate derived values or perform calculations based on related data.
+   - In the FROM clause, subqueries can be used to create derived tables that can be joined with other tables or used for further processing.
+   - In the WHERE clause, subqueries can be used to filter rows based on conditions that depend on the results of the subquery.
+   - In the HAVING clause, subqueries can be used to filter groups based on aggregated values or conditions that depend on the results of the subquery.
+
+3. **Performance Considerations**:
+   - Subqueries can impact query performance, especially when dealing with large datasets or complex queries. It is important to consider indexing, query optimization, and execution plans when using subqueries to ensure efficient data retrieval.
+   - In some cases, subqueries can be rewritten as JOIN operations, which may improve performance by allowing the database engine to optimize the query execution plan more effectively.
+   - It is also important to be mindful of correlated subqueries, as they can result in multiple executions of the subquery for each row processed by the outer query, potentially leading to increased processing time.
+
