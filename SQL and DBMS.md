@@ -501,4 +501,118 @@ Functional dependencies are a fundamental concept in relational database design 
    - **Partial Functional Dependency**: A partial functional dependency occurs when an attribute is functionally dependent on a part of a composite key (a key consisting of multiple attributes). For example, if we have a table with attributes A, B, and C, and the functional dependency (A, B) → C holds, but either A → C or B → C also holds, then C is partially functionally dependent on (A, B).
    - **Transitive Functional Dependency**: A transitive functional dependency occurs when an attribute is functionally dependent on another attribute through a third attribute. For example, if we have a table with attributes A, B, and C, and the functional dependencies A → B and B → C hold, then we can say that there is a transitive functional dependency A → C through B.
 
-   
+ 3. **Identifying Functional Dependencies**: To identify functional dependencies in a table, you can analyze the relationships between attributes and determine which attributes uniquely determine the values of other attributes. This can be done by examining the data in the table, looking for patterns, and considering the business rules and constraints that govern the data. Additionally, you can use techniques such as normalization to systematically identify and eliminate functional dependencies that may lead to data redundancy or anomalies.
+
+# Anomalies in SQL
+Anomalies in SQL refer to inconsistencies or irregularities that can occur in a database due to poor design, improper normalization, or incorrect data manipulation. Anomalies can lead to data redundancy, inconsistencies, and difficulties in maintaining the integrity of the database. Understanding the different types of anomalies and how to prevent them is essential for designing efficient and reliable database systems. Anomalies can occur during data insertion, deletion, or updating operations, and they can affect the accuracy and reliability of the data stored in the database. By identifying and addressing anomalies, database designers can ensure that the database remains consistent, accurate, and efficient in its operations.
+### Key Types of Anomalies in SQL:
+1. **Insertion Anomaly**: An insertion anomaly occurs when certain attributes cannot be inserted into the database without the presence of other attributes, leading to incomplete or inconsistent data. This can happen when a table is not properly normalized, and certain attributes are dependent on others. For example, if a table contains information about students and their courses, and the course information is stored in the same table as the student information, it may be impossible to insert a new student without also providing course information, even if the student is not enrolled in any courses yet. This can lead to incomplete records and difficulties in maintaining the integrity of the data. To prevent insertion anomalies, it is important to properly normalize the database schema and separate related data into different tables, ensuring that each table contains only the attributes that are directly related to the entity it represents. This allows for the insertion of new records without requiring unnecessary or unrelated  information, reducing the risk of incomplete or inconsistent data.
+
+2. **Deletion Anomaly**: A deletion anomaly occurs when the deletion of certain data from the database inadvertently results in the loss of other related data, leading to unintended consequences and inconsistencies. This can happen when a table is not properly normalized, and certain attributes are dependent on others. For example, if a table contains information about employees and their departments, and the department information is stored in the same table as the employee information, deleting an employee record may also result in the loss of department information if that employee was the only one associated with that department. This can lead to incomplete records and difficulties in maintaining the integrity of the data. To prevent deletion anomalies, it is important to properly normalize the database schema and separate related data into different tables, ensuring that each table contains only the attributes that are directly related to the entity it represents. This allows for the deletion of records without inadvertently removing unrelated or dependent information, reducing the risk of data loss and inconsistencies.
+
+3. **Update Anomaly**: An update anomaly occurs when changes to certain data in the database require multiple updates to maintain consistency, leading to potential inconsistencies and errors. This can happen when a table is not properly normalized, and certain attributes are dependent on others. For example, if a table contains information about products and their suppliers, and the supplier information is stored in the same table as the product information, updating the supplier's contact information may require multiple updates to all product records associated with that supplier. If any of these updates are missed or done incorrectly, it can lead to inconsistencies in the data. To prevent update anomalies, it is important to properly normalize the database schema and separate related data into different tables, ensuring that each table contains only the attributes that are directly related to the entity it represents. This allows for updates to be made in a single location without requiring multiple changes across different records, reducing the risk of inconsistencies and errors in the data.
+
+4. **Redundancy Anomaly**: A redundancy anomaly occurs when the same piece of data is stored in multiple locations within the database, leading to unnecessary duplication and potential inconsistencies. This can happen when a table is not properly normalized, and certain attributes are repeated across different records. For example, if a table contains information about customers and their orders, and the customer's address is stored in each order record, any changes to the customer's address would require updates to all related order records. If any of these updates are missed or done incorrectly, it can lead to inconsistencies in the data. To prevent redundancy anomalies, it is important to properly normalize the database schema and separate related data into different tables, ensuring that each piece of information is stored in a single location. This reduces duplication and helps maintain consistency across the database.
+
+# Normalization in SQL
+Normalization is a systematic process of organizing data in a relational database to minimize redundancy and dependency. The goal of normalization is to ensure that each piece of data is stored in only one place, reducing the risk of inconsistencies and anomalies. Normalization involves dividing large tables into smaller, related tables and defining relationships between them. This process helps to improve data integrity, maintainability, and efficiency in database design. There are several normal forms (NF) that define the level of normalization, each with specific rules and requirements. The most commonly used normal forms are the First Normal Form (1NF), Second Normal Form (2NF), Third Normal Form (3NF), and Boyce-Codd Normal Form (BCNF). Each normal form builds upon the previous one, addressing specific types of redundancy and dependency issues.
+### Key Concepts of Normalization in SQL:
+1. **First Normal Form (1NF)**: A table is in the First Normal Form (1NF) if it meets the following criteria:
+   - All columns contain atomic (indivisible) values, meaning that each column should hold a single value rather than a set or list of values.
+   - Each column must contain values of the same data type, ensuring consistency in the data stored in the table.
+   - Each row must be unique, meaning that there should be no duplicate rows in the table. This can be achieved by defining a primary key for the table, which uniquely identifies each row.
+   By ensuring that a table is in 1NF, we eliminate repeating groups and ensure that each piece of data is stored in a consistent and organized manner. This helps to reduce redundancy and improve data integrity, making it easier to manage and maintain the database. For example, consider a table that stores information about students and their courses. If the table contains a column that holds a list of courses for each student, it would violate 1NF. To bring the table into 1NF, we would need to create a separate table for courses and establish a relationship between the students and their courses, ensuring that each column contains atomic values and that each row is unique.
+   Example of a table in 1NF:
+   ```sql
+   CREATE TABLE students (
+       student_id INT PRIMARY KEY,
+       first_name VARCHAR(50),
+       last_name VARCHAR(50),
+       course_id INT,
+       FOREIGN KEY (course_id) REFERENCES courses(course_id)
+   );
+   CREATE TABLE courses (
+       course_id INT PRIMARY KEY,
+       course_name VARCHAR(100)
+   );
+   ```   
+2. **Second Normal Form (2NF)**: A table is in the Second Normal Form (2NF) if it meets the following criteria:   
+   - The table is already in First Normal Form (1NF).
+   - All non-key attributes are fully functionally dependent on the primary key, meaning that they depend on the entire primary key and not just a part of it. This is particularly relevant for tables with composite primary keys, where multiple columns together form the primary key.
+   By ensuring that a table is in 2NF, we eliminate partial dependencies and ensure that each non-key attribute is directly related to the primary key. This helps to reduce redundancy and improve data integrity, making it easier to manage and maintain the database. For example, consider a table that stores information about orders and their associated products. If the table has a composite primary key consisting of order_id and product_id, and there are non-key attributes that depend only on order_id (such as order_date), it would violate 2NF. To bring the table into 2NF, we would need to create a separate table for orders and establish a relationship between orders and products, ensuring that all non-key attributes are fully functionally dependent on the primary key.
+   Example of a table in 2NF:
+   ```sql
+   CREATE TABLE orders (
+       order_id INT PRIMARY KEY,
+       order_date DATE
+   );
+   CREATE TABLE order_products (
+       order_id INT,
+       product_id INT,
+       quantity INT,
+       PRIMARY KEY (order_id, product_id),
+       FOREIGN KEY (order_id) REFERENCES orders(order_id),
+       FOREIGN KEY (product_id) REFERENCES products(product_id)
+   );
+   ```
+3. **Third Normal Form (3NF)**: A table is in the Third Normal Form (3NF) if it meets the following criteria:
+   - The table is already in Second Normal Form (2NF).
+   - There are no transitive dependencies, meaning that non-key attributes do not depend on other non-key attributes. In other words, every non-key attribute must depend only on the primary key and not on any other non-key attribute. This ensures that each piece of data is stored in only one place, reducing redundancy and improving data integrity. For example, consider a table that stores information about employees, their departments, and the department manager. If the table contains a non-key attribute (such as manager_name) that depends on another non-key attribute (such as department_id), it would violate 3NF. To bring the table into 3NF, we would need to create a separate table for departments and establish a relationship between employees and departments, ensuring that all non-key attributes depend only on the primary key. This helps to eliminate transitive dependencies and improve the overall structure of the database.
+   Example of a table in 3NF:
+   ```sql
+   CREATE TABLE employees (
+       employee_id INT PRIMARY KEY,
+       first_name VARCHAR(50),
+       last_name VARCHAR(50),
+       department_id INT,
+       FOREIGN KEY (department_id) REFERENCES departments(department_id)
+   );
+   CREATE TABLE departments (
+       department_id INT PRIMARY KEY,
+       department_name VARCHAR(100),
+       manager_id INT,
+       FOREIGN KEY (manager_id) REFERENCES employees(employee_id)
+   );
+   ```   
+4. **Boyce-Codd Normal Form (BCNF)**: A table is in Boyce-Codd Normal Form (BCNF) if it meets the following criteria:
+   - The table is already in Third Normal Form (3NF).
+   - For every functional dependency X → Y, X must be a superkey, meaning that the determinant (X) must uniquely identify the rows in the table. This ensures that there are no anomalies or redundancies in the data, and that each piece of information is stored in only one place. BCNF is a stricter version of 3NF and is used to address certain types of anomalies that may still exist in 3NF. For example, consider a table that stores information about courses, instructors, and the rooms in which the courses are taught. If there is a functional dependency where the instructor determines the room (instructor_id → room_id), but the instructor is not a superkey, it would violate BCNF. To bring the table into BCNF, we would need to create a separate table for instructors and establish a relationship between courses and instructors, ensuring that all functional dependencies have superkeys as determinants. This helps to eliminate any remaining anomalies and improve the overall structure of the database.
+   Example of a table in BCNF:
+   ```sql
+   CREATE TABLE courses (
+       course_id INT PRIMARY KEY,
+       course_name VARCHAR(100),
+       instructor_id INT,
+       FOREIGN KEY (instructor_id) REFERENCES instructors(instructor_id)
+   );
+   CREATE TABLE instructors (
+       instructor_id INT PRIMARY KEY,
+       instructor_name VARCHAR(100),
+       room_id INT,
+       FOREIGN KEY (room_id) REFERENCES rooms(room_id)
+   );
+   ```
+# Denormalization in SQL
+Denormalization is the process of intentionally introducing redundancy into a database schema to improve query performance and reduce the complexity of data retrieval. While normalization focuses on minimizing redundancy and ensuring data integrity, denormalization aims to optimize database performance by reducing the number of joins required to retrieve data. This can be particularly beneficial in read-heavy applications where query performance is critical. Denormalization involves combining tables, adding redundant columns, or creating summary tables to facilitate faster data access. However, it is important to carefully consider the trade-offs between performance and data integrity when implementing denormalization strategies.
+### Key Concepts of Denormalization in SQL:
+1. **Purpose of Denormalization**: The primary purpose of denormalization is to improve query performance by reducing the number of joins and simplifying data retrieval. In normalized databases, data is often spread across multiple tables, which can lead to complex queries and slower performance due to the need for multiple joins. By denormalizing the database schema, developers can create a more efficient structure that allows for faster access to frequently queried data. Denormalization can also help reduce the complexity of queries, making it easier for developers to write and maintain SQL statements. However, it is important to carefully consider the trade-offs between performance and data integrity when implementing denormalization strategies, as introducing redundancy can lead to potential inconsistencies and anomalies in the data. Therefore, denormalization should be used judiciously and only when there is a clear performance benefit that outweighs the potential risks to data integrity.
+
+2. **Techniques for Denormalization**: There are several techniques that can be used to denormalize a database schema, depending on the specific requirements and performance goals of the application. Some common denormalization techniques include:
+   - **Combining Tables**: Merging two or more related tables into a single table can reduce the number of joins required to retrieve data. This can be particularly useful when there is a one-to-one or one-to-many relationship between the tables, and the combined data is frequently queried together.
+   - **Adding Redundant Columns**: Introducing redundant columns in a table can help avoid the need for joins by storing frequently accessed data directly in the table. For example, adding a calculated column that stores the total sales for each customer can eliminate the need to join with an orders table to calculate this value on-the-fly.
+   - **Creating Summary Tables**: Creating summary or aggregate tables that precompute and store aggregated data can improve query performance for reporting and analytics. For example, a summary table that stores monthly sales totals for each product can allow for faster retrieval of sales data without needing to aggregate individual sales records.
+   - **Using Materialized Views**: Materialized views are precomputed views that store the results of a query in a physical table. They can be used to improve query performance by providing quick access to frequently queried data without needing to execute complex queries repeatedly.
+
+3. **Trade-offs of Denormalization**: While denormalization can improve query performance and simplify data retrieval, it also introduces trade-offs that must be carefully considered. Some of the potential drawbacks of denormalization include:
+   - **Increased Redundancy**: Denormalization introduces redundancy into the database schema, which can lead to potential inconsistencies and anomalies in the data. It is important to implement appropriate data validation and integrity checks to mitigate these risks.
+   - **Complexity in Data Maintenance**: With denormalized structures, updates, inserts, and deletes may require additional logic to ensure that redundant data remains consistent across the database. This can increase the complexity of data maintenance and require more careful management of transactions.
+   - **Storage Overhead**: Denormalization can lead to increased storage requirements due to the duplication of data. This may not be a significant concern for small datasets, but it can become an issue for large-scale databases with high volumes of data.
+   - **Potential for Data Anomalies**: Denormalized structures can introduce the risk of data anomalies, such as insertion, deletion, or update anomalies, which can compromise data integrity if not properly managed.
+
+4. **When to Use Denormalization**: Denormalization should be considered when there is a clear performance benefit that outweighs the potential risks to data integrity. It is particularly useful in scenarios where:
+   - The application is read-heavy, and query performance is critical.
+   - There are frequent complex queries that require multiple joins, leading to slow performance.
+   - The data access patterns are well understood, and the benefits of denormalization can be clearly demonstrated through performance testing.
+   - The database schema is stable, and the risk of data anomalies can be effectively managed through appropriate validation and integrity checks.
+
+
