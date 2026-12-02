@@ -418,3 +418,87 @@ A subquery, also known as a nested query or inner query, is a SQL query that is 
    - In some cases, subqueries can be rewritten as JOIN operations, which may improve performance by allowing the database engine to optimize the query execution plan more effectively.
    - It is also important to be mindful of correlated subqueries, as they can result in multiple executions of the subquery for each row processed by the outer query, potentially leading to increased processing time.
 
+# Views in SQL
+A view in SQL is a virtual table that is based on the result set of a SELECT query. It does not store data physically but provides a way to present data from one or more tables in a structured format. Views can be used to simplify complex queries, provide a layer of abstraction, and enhance security by restricting access to specific columns or rows of data. They can be treated like regular tables in SQL queries, allowing users to perform SELECT, JOIN, and other operations on the view as if it were a physical table. However, views cannot be used to perform data manipulation operations (INSERT, UPDATE, DELETE) directly unless they are updatable views, which have certain restrictions.
+### Key Concepts of Views in SQL:
+1. **Creating Views**: Views can be created using the CREATE VIEW statement, which defines the SELECT query that forms the basis of the view. The syntax for creating a view is as follows:
+   ```sql
+   CREATE VIEW view_name AS
+   SELECT column1, column2, ...
+   FROM table_name
+   WHERE condition;
+   ```   
+2. **Updatable Views**: Updatable views allow users to perform data manipulation operations (INSERT, UPDATE, DELETE) on the underlying tables through the view. However, not all views are updatable, and there are certain restrictions that must be met for a view to be considered updatable. For example, a view that includes aggregate functions, GROUP BY clauses, or joins may not be updatable. The rules for updatable views vary depending on the database system being used.
+Eg: 
+   ```sql
+   CREATE VIEW employee_view AS
+   SELECT employee_id, first_name, last_name, department_id
+   FROM employees
+   WHERE department_id = 10;
+   ```
+3. **Advantages of Views**: Views offer several advantages in SQL, including:
+   - **Simplification of Complex Queries**: Views can encapsulate complex queries, making it easier for users to retrieve data without having to write complex SQL statements repeatedly.
+   - **Data Abstraction**: Views provide a layer of abstraction, allowing users to interact with the data without needing to understand the underlying table structures or relationships. This can help reduce complexity and improve usability.
+   - **Security and Access Control**: Views can be used to restrict access to specific columns or rows of data, enhancing security by allowing users to access only the data they are authorized to see. For example, a view can be created to show only certain columns of a table, or to filter rows based on specific conditions, ensuring that sensitive information is not exposed to unauthorized users.
+   - **Data Consistency**: Views can help maintain data consistency by providing a consistent representation of the data, even if the underlying tables change. This can be particularly useful in scenarios where the underlying data structures may evolve over time, but the view can remain unchanged, providing a stable interface for users and applications.
+
+# Common Patterns in SQL Queries
+When writing SQL queries, there are several common patterns and best practices that can help improve query performance, readability, and maintainability. These patterns can be applied to various types of queries, including SELECT, INSERT, UPDATE, DELETE, and JOIN operations. By following these patterns, developers can create efficient and effective SQL queries that meet the requirements of their applications and databases.
+### Common Patterns in SQL Queries:
+1. **Use of Aliases**: Aliases can be used to give temporary names to tables or columns in SQL queries. This can improve query readability and make it easier to reference tables or columns, especially in complex queries with multiple joins or subqueries. Aliases are created using the AS keyword, and they can be applied to both tables and columns. For example:
+   ```sql
+   SELECT e.employee_id AS emp_id, e.first_name AS emp_first_name, d.department_name AS dept_name
+   FROM employees AS e
+   JOIN departments AS d ON e.department_id = d.department_id;
+   ```
+2. **Use of Subqueries**: Subqueries can be used to break down complex queries into smaller, more manageable parts. They allow for the retrieval of data that can be used in the outer query, enabling more dynamic and flexible data retrieval. Subqueries can be placed in the SELECT, FROM, WHERE, or HAVING clauses, depending on the specific use case. For example:
+   ```sql
+   SELECT employee_id, first_name, last_name
+   FROM employees
+   WHERE department_id = (SELECT department_id FROM departments WHERE department_name = 'Sales');
+   ```
+3. **Use of Joins**: Joins are used to combine data from multiple tables based on related columns. They allow for the retrieval of data from different tables in a single query, enabling more comprehensive data analysis and reporting. Common types of joins include INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL OUTER JOIN. For example:
+   ```sql
+   SELECT e.employee_id, e.first_name, d.department_name
+   FROM employees AS e
+   INNER JOIN departments AS d ON e.department_id = d.department_id; 
+   ```   
+4. **Use of Indexes**: Indexes can be used to improve query performance by allowing the database engine to quickly locate and retrieve data based on indexed columns. When creating queries, it is important to consider the use of indexes on frequently queried columns, especially those used in WHERE clauses, JOIN conditions, and ORDER BY clauses. For example:
+   ```sql
+   CREATE INDEX idx_employee_last_name ON employees(last_name);
+   ```
+5. **Use of Parameterized Queries**: Parameterized queries can be used to improve security and prevent SQL injection attacks. By using placeholders for input values, parameterized queries allow the database engine to safely handle user input without executing malicious SQL code. For example:
+   ```sql
+   SELECT * FROM employees WHERE employee_id = ?;
+   ```
+6. **Use of Common Table Expressions (CTEs)**: CTEs can be used to create temporary result sets that can be referenced within a SQL query. They allow for the organization of complex queries into more readable and maintainable parts, making it easier to understand the logic and flow of the query. CTEs are defined using the WITH keyword, and they can be used in conjunction with SELECT, INSERT, UPDATE, or DELETE statements. For example:
+   ```sql
+   WITH department_employees AS (
+       SELECT department_id, COUNT(*) AS employee_count
+       FROM employees
+       GROUP BY department_id
+   )
+   SELECT d.department_name, de.employee_count
+   FROM departments AS d
+   JOIN department_employees AS de ON d.department_id = de.department_id;
+   ```   
+7. **Use of Transactions**: Transactions can be used to ensure data integrity and consistency when performing multiple related operations in a database. By grouping operations into a single transaction, developers can ensure that either all operations are completed successfully or none are applied, preventing partial updates that could lead to data inconsistencies. Transactions are typically managed using the BEGIN TRANSACTION, COMMIT, and ROLLBACK statements. For example:
+   ```sql
+   BEGIN TRANSACTION;
+   UPDATE accounts SET balance = balance - 100 WHERE account_id = 1;
+   UPDATE accounts SET balance = balance + 100 WHERE account_id = 2;
+   COMMIT;
+   ```   
+# Functional Dependencies in SQL
+Functional dependencies are a fundamental concept in relational database design that describe the relationship between attributes (columns) in a table. A functional dependency occurs when the value of one attribute (the determinant) uniquely determines the value of another attribute (the dependent). Understanding functional dependencies is essential for normalizing database schemas, ensuring data integrity, and optimizing query performance. They play a crucial role in identifying candidate keys, primary keys, and foreign keys, which are essential for maintaining the relationships between tables in a relational database.   
+### Key Concepts of Functional Dependencies in SQL:
+1. **Definition of Functional Dependency**: A functional dependency is a relationship between two sets of attributes in a relational database. It is denoted as X → Y, where X is the determinant (the attribute or set of attributes that uniquely determines the value of another attribute) and Y is the dependent (the attribute or set of attributes whose value is determined by the determinant). In other words, if two rows in a table have the same value for the determinant X, they must also have the same value for the dependent Y. For example, in a table of employees, if the employee ID uniquely determines the employee's name, we can express this functional dependency as employee_id → employee_name.
+
+2. **Types of Functional Dependencies**:
+   - **Trivial Functional Dependency**: A functional dependency is considered trivial if the dependent attribute is a subset of the determinant. For example, in a table with attributes A and B, the functional dependency A → A is trivial because A is a subset of itself.
+   - **Non-Trivial Functional Dependency**: A functional dependency is considered non-trivial if the dependent attribute is not a subset of the determinant. For example, in a table with attributes A and B, the functional dependency A → B is non-trivial if B is not a subset of A.
+   - **Full Functional Dependency**: A full functional dependency occurs when an attribute is functionally dependent on a set of attributes, and it cannot be determined by any proper subset of that set. For example, if we have a table with attributes A, B, and C, and the functional dependency (A, B) → C holds, but neither A → C nor B → C holds, then C is fully functionally dependent on (A, B).
+   - **Partial Functional Dependency**: A partial functional dependency occurs when an attribute is functionally dependent on a part of a composite key (a key consisting of multiple attributes). For example, if we have a table with attributes A, B, and C, and the functional dependency (A, B) → C holds, but either A → C or B → C also holds, then C is partially functionally dependent on (A, B).
+   - **Transitive Functional Dependency**: A transitive functional dependency occurs when an attribute is functionally dependent on another attribute through a third attribute. For example, if we have a table with attributes A, B, and C, and the functional dependencies A → B and B → C hold, then we can say that there is a transitive functional dependency A → C through B.
+
+   
